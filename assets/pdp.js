@@ -21,7 +21,7 @@
     }).join('');
 
     var h = '<div class="crumb"><a href="' + back[0] + '">' + back[1] + '</a></div><div class="pdp"><div class="gal"><div class="gal-s" id="gs">' + imgs + '</div>' + dots + thumbs + '</div>' +
-      '<div class="buy"><h1>' + RD.esc(RD.title(p)) + '</h1><p class="lab">' + RD.esc(RD.label(p)) + '</p><div class="pr-l" id="price"></div>' +
+      '<div class="buy"><h1>' + RD.esc(RD.title(p)) + '</h1><p class="lab">' + RD.esc(RD.label(p)) + (g ? '' : '<span class="sr">,</span> <span class="gpu">' + RD.esc(p.gpu) + '</span>') + '</p><div class="pr-l" id="price"></div>' +
       '<p class="fact">' + RD.ic('truck') + '<span>' + (free ? 'Free shipping. ' : '') + sh.short + '</span></p>' + RD.rating() +
       '<button class="btn blk" id="add" type="button">Add to cart</button>' + opts +
       '<div class="acts"><button class="btn ln" id="save" type="button" aria-pressed="false">' + RD.ic('heart') + '<span>Save</span></button><button class="btn ln" id="mail" type="button" aria-expanded="false" aria-label="Email me this '+(g?'product':'PC')+'">' + RD.ic('mail') + '<span>Email me</span></button></div>' +

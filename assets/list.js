@@ -25,14 +25,13 @@
   };
 
   function collection(c) {
-    var st = params(), bar = $('#bar'), grid = $('#grid'), ct = $('#ct'), none = $('#none'), qin = $('#qin'), clr = $('#clr');
-    $('#qf button').innerHTML = RD.ic('search');
+    var st = params(), bar = $('#bar'), grid = $('#grid'), ct = $('#ct'), none = $('#none');
     st.q = st.q || '';
-    qin.value = st.q;
     c.groups.forEach(function (g) { if (g.o.every(function (o) { return o[0] !== st[g.k]; })) st[g.k] = ''; });
     bar.innerHTML = c.groups.map(function (g) {
-      return (g.label ? '<span class="gl">' + g.label + '</span>' : '') + g.o.map(function (o) { return '<button class="chip" type="button" data-g="' + g.k + '" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('');
-    }).join('');
+      return '<span class="fg">' + (g.label ? '<span class="gl">' + g.label + '</span>' : '') + g.o.map(function (o) { return '<button class="chip" type="button" data-g="' + g.k + '" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</span>';
+    }).join('') + '<button class="clr" id="clr" type="button" hidden>Clear all</button>';
+    var clr = $('#clr');
     function run() {
       var pool = c.pool(), toks = [];
       c.groups.forEach(function (g) { var o = g.o.filter(function (x) { return x[0] === st[g.k]; })[0]; if (o) pool = pool.filter(o[2]); });
@@ -51,11 +50,10 @@
       } else none.innerHTML = '';
       save(st);
     }
-    function clearAll() { Object.keys(st).forEach(function (k) { st[k] = ''; }); qin.value = ''; run(); }
+    function clearAll() { Object.keys(st).forEach(function (k) { st[k] = ''; }); run(); }
     bar.addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (!b) return; st[b.dataset.g] = st[b.dataset.g] === b.dataset.v ? '' : b.dataset.v; run(); });
-    none.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.clr) { clearAll(); return; } st[b.dataset.rm] = ''; if (b.dataset.rm === 'q') qin.value = ''; run(); });
+    none.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.clr) { clearAll(); return; } st[b.dataset.rm] = ''; run(); });
     clr.onclick = clearAll;
-    qin.addEventListener('input', function () { st.q = qin.value; run(); });
     run();
   }
 

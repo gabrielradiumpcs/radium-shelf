@@ -66,7 +66,7 @@
   RD.img = function (p, w, i, o) {
     o = o || {};
     var at = ' alt="' + RD.esc(o.alt === undefined ? RD.title(p) : o.alt) + '"' + (o.eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"';
-    if (p.ph && p.ph.length) return '<img src="' + p.ph[i || 0] + '?width=' + (w || 500) + '"' + at + '>';
+    if (p.ph && p.ph.length) return '<img' + (RD.isGear(p) ? ' class="gr"' : '') + ' src="' + p.ph[i || 0] + '?width=' + (w || 500) + '"' + at + '>';
     var s = p.img || D.stills.sff;
     return '<img class="cv" src="img/' + s.f + '"' + at + ' style="object-position:' + (s.p || '50% 50%') + '">';
   };
@@ -94,17 +94,17 @@
   RD.rating = function () { return '<a class="rate" href="' + G.url + '" target="_blank" rel="noopener">' + RD.stars() + '<span><b>' + G.rating + '</b> on Google, ' + G.read + '</span></a>'; };
 
   /* ---------- cards ---------- */
-  RD.card = function (p, toks, note) {
+  RD.card = function (p, toks, note, nopill) {
     var sh = RD.ship(p), g = RD.isGear(p), w = RD.isWs(p);
     var l = RD.label(p);
-    return '<a class="cd" href="pc.html?id=' + encodeURIComponent(p.id) + '"><span class="w">' + RD.img(p, 460) + (sh.rts ? '<i class="pill">Ready to ship</i>' : '') + '</span><span class="b">' +
+    return '<a class="cd" href="pc.html?id=' + encodeURIComponent(p.id) + '"><span class="w">' + RD.img(p, 460) + (sh.rts && !nopill ? '<i class="pill">Ready to ship</i>' : '') + '</span><span class="b">' +
       '<b class="n">' + RD.hl(RD.title(p), toks) + '</b><span class="l">' + RD.hl(l, toks) + '</span>' + (g ? '' : '<span class="g">' + RD.hl(p.gpu, toks) + '</span>') +
       (note ? '<span class="g">' + RD.esc(note) + '</span>' : '') + '<span class="pr">' + RD.fmt(p.price) + '</span><span class="d">' + sh.short + '</span></span></a>';
   };
   /* a horizontal shelf */
   RD.shelf = function (id, title, list, href, sub) {
     return '<section class="band" id="' + id + '"><div class="wrap"><div class="sec-h"><div><h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>' + (href ? '<a class="lk" href="' + href + '">See all</a>' : '') + '</div><div class="shw">' +
-      '<button class="arw p" type="button" aria-label="Scroll back" tabindex="-1">' + RD.ic('l') + '</button><div class="sc">' + list.map(function (p) { return RD.card(p); }).join('') + '</div><button class="arw n" type="button" aria-label="Scroll forward" tabindex="-1">' + RD.ic('r') + '</button></div></div></section>';
+      '<button class="arw p" type="button" aria-label="Scroll back" tabindex="-1">' + RD.ic('l') + '</button><div class="sc">' + list.map(function (p) { return RD.card(p, null, null, id === 'rts'); }).join('') + '</div><button class="arw n" type="button" aria-label="Scroll forward" tabindex="-1">' + RD.ic('r') + '</button></div></div></section>';
   };
   RD.wireShelves = function () {
     RD.$$('.shw').forEach(function (s) {
@@ -123,18 +123,18 @@
   }
 
   /* ---------- saved ---------- */
-  RD.saved = function () { return RD.store.get('rd-saved', []).filter(function (id) { return RD.find(id); }); };
+  RD.saved = function () { return RD.store.get('rd-saved-shelf', []).filter(function (id) { return RD.find(id); }); };
   RD.toggleSave = function (id) {
     var s = RD.saved(), i = s.indexOf(id);
     if (i < 0) s.push(id); else s.splice(i, 1);
-    RD.store.set('rd-saved', s); badges();
+    RD.store.set('rd-saved-shelf', s); badges();
     return i < 0;
   };
 
   /* ---------- cart ---------- */
   RD.cart = {
-    get: function () { return RD.store.get('rd-cart', []).filter(function (l) { return RD.find(l.id); }); },
-    put: function (c) { RD.store.set('rd-cart', c); badges(); },
+    get: function () { return RD.store.get('rd-cart-shelf', []).filter(function (l) { return RD.find(l.id); }); },
+    put: function (c) { RD.store.set('rd-cart-shelf', c); badges(); },
     add: function (id, sel, qty) {
       var c = RD.cart.get(), k = JSON.stringify(sel || {}), f = c.filter(function (l) { return l.id === id && JSON.stringify(l.sel || {}) === k; })[0];
       if (f) f.qty += qty || 1; else c.push({ id: id, sel: sel || {}, qty: qty || 1 });
@@ -150,14 +150,14 @@
   };
   RD.totalsHtml = function (t) {
     return '<dl class="tt"><div><dt>Items</dt><dd>' + RD.fmt(t.sub) + '</dd></div><div><dt>Shipping</dt><dd>' + (t.free ? 'Free' : 'Cost shown before you pay') + '</dd></div>' +
-      (t.latest ? '<div><dt>Delivery</dt><dd>' + t.latest.short + '</dd></div>' : '') + '<div class="t"><dt>Total' + (t.free ? '' : ' before shipping') + '</dt><dd>' + RD.fmt(t.sub) + '</dd></div></dl>';
+      (t.latest ? '<div><dt>Dispatch</dt><dd>' + t.latest.short + '</dd></div>' : '') + '<div class="t"><dt>Total' + (t.free ? '' : ' before shipping') + '</dt><dd>' + RD.fmt(t.sub) + '</dd></div></dl>';
   };
   function cartHtml() {
     var t = RD.cartTotals();
     if (!t.lines.length) return { b: '<div class="emp"><p>Your cart is empty.</p><a class="btn blk" href="gaming-pcs.html">Gaming PCs</a><a class="btn ln blk" href="accessories.html">Accessories</a></div>', f: '' };
     var b = t.lines.map(function (l, i) {
       var p = RD.find(l.id);
-      return '<div class="cl"><a class="th" href="pc.html?id=' + p.id + '">' + RD.img(p, 160, 0, { alt: '' }) + '</a><div><b>' + RD.esc(RD.title(p)) + '</b><small>' + RD.esc(RD.isGear(p) ? p.spec : RD.selText(p, l.sel)) + '</small>' +
+      return '<div class="cl"><a class="th" href="pc.html?id=' + p.id + '" aria-label="' + RD.esc(RD.title(p)) + '">' + RD.img(p, 160, 0, { alt: '' }) + '</a><div><b>' + RD.esc(RD.title(p)) + '</b><small>' + RD.esc(RD.isGear(p) ? p.spec : RD.selText(p, l.sel)) + '</small>' +
         '<div class="qty"><button type="button" data-q="' + i + '" data-d="-1" aria-label="One fewer">' + RD.ic('minus') + '</button><span>' + l.qty + '</span><button type="button" data-q="' + i + '" data-d="1" aria-label="One more">' + RD.ic('plus') + '</button></div>' +
         '<button class="rm" type="button" data-r="' + i + '">Remove</button></div><b>' + RD.fmt(RD.price(p, l.sel) * l.qty) + '</b></div>';
     }).join('');
@@ -182,12 +182,13 @@
       var s = RD.saved();
       body = s.length ? s.map(function (id) {
         var p = RD.find(id);
-        return '<div class="cl"><a class="th" href="pc.html?id=' + id + '">' + RD.img(p, 160, 0, { alt: '' }) + '</a><div><b><a href="pc.html?id=' + id + '" style="text-decoration:none">' + RD.esc(RD.title(p)) + '</a></b><small>' + RD.esc(RD.label(p)) + '</small><button class="rm" type="button" data-u="' + id + '">Remove</button></div><b>' + RD.fmt(p.price) + '</b></div>';
+        return '<div class="cl"><a class="th" href="pc.html?id=' + id + '" aria-label="' + RD.esc(RD.title(p)) + '">' + RD.img(p, 160, 0, { alt: '' }) + '</a><div><b><a href="pc.html?id=' + id + '" style="text-decoration:none">' + RD.esc(RD.title(p)) + '</a></b><small>' + RD.esc(RD.label(p)) + '</small><button class="rm" type="button" data-u="' + id + '">Remove</button></div><b>' + RD.fmt(p.price) + '</b></div>';
       }).join('') : '<div class="emp"><p>Nothing saved yet.</p><a class="btn blk" href="gaming-pcs.html">Gaming PCs</a></div>';
     } else {
       title = 'Menu';
       body = '<nav class="menu" aria-label="Shop">' + NAV.map(function (n) { return '<a href="' + n[1] + '">' + n[0] + '</a>'; }).join('') + '</nav>';
     }
+    panel.setAttribute('aria-label', title);
     panel.innerHTML = '<div class="pl-h"><h2>' + title + '</h2><button class="ib" type="button" aria-label="Close">' + RD.ic('x') + '</button></div><div class="pl-b">' + body + '</div>' + (foot ? '<div class="pl-f">' + foot + '</div>' : '');
   }
   function panelEvents() {

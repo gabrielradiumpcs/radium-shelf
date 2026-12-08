@@ -15,11 +15,18 @@
     h += RD.shelf('head', 'Headsets', g('head', 7), 'accessories.html?cat=head');
     RD.$('#shelves').innerHTML = h;
     RD.wireShelves();
-    var mos = [['talos-core', '#pcs'], ['nuphy-node75', '#kb'], ['msi-mag-275qf-e20', '#mon'], ['mchose-a5-v3', '#mouse']];
-    RD.$('#mos').innerHTML = mos.map(function (m) { var p = RD.find(m[0]); return '<a href="' + m[1] + '" aria-label="' + RD.esc(RD.title(p)) + '">' + RD.img(p, 500, 0, { alt: '', eager: true }) + '</a>'; }).join('');
-    var G = D.google, q = G.reviews[1];
+    /* department tiles: name plus the lowest price in the data for that department */
+    var cat = function (c) { return RD.gear.filter(function (x) { return x.cat === c; }); };
+    var mos = [['Gaming PCs', 'gaming-pcs.html', 'talos-core', RD.pcs], ['Keyboards', 'accessories.html?cat=kb', 'nuphy-node75', cat('kb')], ['Monitors', 'accessories.html?cat=mon', 'msi-mag-275qf-e20', cat('mon')], ['Mice', 'accessories.html?cat=mouse', 'mchose-a5-v3', cat('mouse')]];
+    RD.$('#mos').innerHTML = mos.map(function (m) {
+      var p = RD.find(m[2]), lo = Math.min.apply(null, m[3].map(function (x) { return x.price; }));
+      return '<a href="' + m[1] + '"><span class="w">' + RD.img(p, 500, 0, { alt: '', eager: true }) + '</span><span class="t"><b>' + m[0] + '</b><span>From ' + RD.fmt(lo) + '</span></span></a>';
+    }).join('');
+    /* one line of a real Google review, quoted exactly */
+    var G = D.google, q = G.reviews[1], line = 'Quality inside and out.';
+    if (q.text.indexOf(line) < 0) line = q.text;
     RD.$('#trust').innerHTML =
-      '<div class="tc"><div><div class="big">' + G.rating + '</div>' + RD.stars() + '</div><div><b>' + G.count + ' reviews on Google, ' + G.read + '</b><p>“' + RD.esc(q.text) + '” ' + RD.esc(q.name) + ', ' + q.month + '</p></div></div>' +
+      '<div class="tc"><div><div class="big">' + G.rating + '</div>' + RD.stars() + '</div><div><b>' + G.count + ' reviews on Google, ' + G.read + '</b><p>“' + RD.esc(line) + '” ' + RD.esc(q.name) + ', ' + q.month + '</p></div></div>' +
       '<div class="tc">' + RD.ic('shield') + '<div><b>3-year warranty</b><p>Parts and labour. We pay shipping both ways on warranty repairs.</p></div></div>' +
       '<div class="tc"><img class="ph" src="img/hero-wide.webp" width="96" height="72" alt="A small PC on the Radium workshop bench" loading="lazy"><div><b>Built and tested in Yarraville</b><p>207 Hyde St. Free shipping on PCs over $1,000.</p></div></div>';
     RD.$('#hchips').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b) RD.setQuery(b.dataset.s); });
